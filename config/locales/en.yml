@@ -1,0 +1,10 @@
+en:
+  tag_timesheet_menu: "Time by tag"
+  tag_timesheet_title: "Time by tag"
+  tag_timesheet_month: "Month"
+  tag_timesheet_prefixes: "Tag prefixes (comma separated)"
+  tag_timesheet_export: "Export CSV"
+  tag_timesheet_login: "Login"
+  tag_timesheet_total: "Total"
+  tag_timesheet_note: "Days = hours / 8. A time entry on an issue with several matching tags counts once per tag, so row totals and column totals do not add up to the same grand total."
+  tag_timesheet_empty: "Enter a month and at least one tag prefix."

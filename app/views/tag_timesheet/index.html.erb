@@ -1,0 +1,48 @@
+<%= title l(:tag_timesheet_title) %>
+
+<%= form_tag tag_timesheet_path, method: :get do %>
+  <p>
+    <label><%= l(:tag_timesheet_month) %></label>
+    <%= month_field_tag :month, @month_param %>
+    <label><%= l(:tag_timesheet_prefixes) %></label>
+    <%= text_field_tag :prefixes, @prefixes_param, size: 60 %>
+    <%= submit_tag l(:button_apply) %>
+  </p>
+<% end %>
+
+<% if @pivot %>
+  <p>
+    <%= link_to l(:tag_timesheet_export), tag_timesheet_export_path(month: @month_param, prefixes: @prefixes_param), class: 'icon icon-file' %>
+  </p>
+
+  <table class="list">
+    <thead>
+      <tr>
+        <th><%= l(:tag_timesheet_login) %></th>
+        <% @pivot.tags.each do |tag| %><th><%= tag %></th><% end %>
+        <th><%= l(:tag_timesheet_total) %></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @pivot.rows.sort.each do |login, cells| %>
+        <tr class="<%= cycle('odd', 'even') %>">
+          <td><%= login %></td>
+          <% @pivot.tags.each do |tag| %>
+            <td class="numeric"><%= TagTimesheet::Pivot.format_days(cells[tag]) %></td>
+          <% end %>
+          <td class="numeric"><%= TagTimesheet::Pivot.format_days(@pivot.tags.sum { |tag| cells[tag] }) %></td>
+        </tr>
+      <% end %>
+      <tr class="total">
+        <td><%= l(:tag_timesheet_total) %></td>
+        <% @pivot.tags.each do |tag| %>
+          <td class="numeric"><%= TagTimesheet::Pivot.format_days(@pivot.tag_totals[tag]) %></td>
+        <% end %>
+        <td></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="icon icon-info"><%= l(:tag_timesheet_note) %></p>
+<% else %>
+  <p><%= l(:tag_timesheet_empty) %></p>
+<% end %>
