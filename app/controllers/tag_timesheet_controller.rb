@@ -18,7 +18,7 @@ class TagTimesheetController < ApplicationController
   private
 
   def load_report
-    @month_param = params[:month].to_s
+    @month_param = month_param
     @prefixes_param = params[:prefixes].to_s
     month = begin
       Date.strptime(@month_param, '%Y-%m')
@@ -29,5 +29,16 @@ class TagTimesheetController < ApplicationController
     @pivot = if month
                TagTimesheet::Pivot.new(from: month.beginning_of_month, to: month.end_of_month, prefixes:).build
              end
+    @selected_month = month || User.current.today
+    # Borné à 2000 : une date saisie de travers ne doit pas polluer la liste
+    used = TimeEntry.where(tyear: 2000..User.current.today.year).distinct.pluck(:tyear)
+    @years = (used + [@selected_month.year, User.current.today.year]).uniq.sort.reverse
+  end
+
+  # Deux listes (year + month) ou ancien lien month=AAAA-MM
+  def month_param
+    return params[:month].to_s if params[:year].blank?
+
+    format('%04d-%02d', params[:year].to_s.to_i, params[:month].to_s.to_i)
   end
 end

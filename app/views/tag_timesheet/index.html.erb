@@ -2,8 +2,9 @@
 
 <%= form_tag tag_timesheet_path, method: :get do %>
   <p>
-    <label><%= l(:tag_timesheet_month) %></label>
-    <%= month_field_tag :month, @month_param %>
+    <label for="month"><%= l(:tag_timesheet_month) %></label>
+    <%= select_month(@selected_month, prefix: 'month', discard_type: true) %>
+    <%= select_tag :year, options_for_select(@years, @selected_month.year) %>
     <label><%= l(:tag_timesheet_prefixes) %></label>
     <%= text_field_tag :prefixes, @prefixes_param, size: 60 %>
     <%= submit_tag l(:button_apply) %>
