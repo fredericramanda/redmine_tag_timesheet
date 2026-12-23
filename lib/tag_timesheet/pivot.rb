@@ -6,21 +6,30 @@ module TagTimesheet
   class Pivot
     HOURS_PER_DAY = 8.0
 
-    Result = Struct.new(:tags, :rows, :tag_totals, :archived_tags, keyword_init: true) do
+    # lines : [libellé, jours par colonne]
+    Grid = Struct.new(:columns, :lines, :totals, keyword_init: true)
+
+    Result = Struct.new(:tags, :rows, :archived_tags, keyword_init: true) do
       def label(tag)
         archived_tags.include?(tag) ? "#{tag} (#{I18n.t(:tag_timesheet_archived)})" : tag
       end
+
+      def grid(users_in_columns: false)
+        logins = rows.keys.sort
+        labels = tags.map { |tag| label(tag) }
+        by_user = logins.map { |login| tags.map { |tag| rows[login][tag] } }
+        by_tag = tags.map { |tag| logins.map { |login| rows[login][tag] } }
+        columns, names, days, across = users_in_columns ? [logins, labels, by_tag, by_user] : [labels, logins, by_user, by_tag]
+        Grid.new(columns:, lines: names.zip(days), totals: across.map(&:sum))
+      end
     end
 
-    def self.csv(result)
-      header = ['Login', *result.tags.map { |tag| result.label(tag) }, 'Total']
+    def self.csv(result, users_in_columns: false)
+      grid = result.grid(users_in_columns:)
       body = CSV.generate(col_sep: ';') do |csv|
-        csv << header
-        result.rows.sort.each do |login, cells|
-          days = result.tags.map { |tag| cells[tag] }
-          csv << [login, *days.map { |d| format_days(d) }, format_days(days.sum)]
-        end
-        csv << ['Total', *result.tags.map { |tag| format_days(result.tag_totals[tag]) }, '']
+        csv << [users_in_columns ? 'Tag' : 'Login', *grid.columns, 'Total']
+        grid.lines.each { |name, days| csv << [name, *days.map { |d| format_days(d) }, format_days(days.sum)] }
+        csv << ['Total', *grid.totals.map { |d| format_days(d) }, '']
       end
       "\uFEFF#{body}"
     end
@@ -44,8 +53,7 @@ module TagTimesheet
         archived_tags << tag if ActiveModel::Type::Boolean.new.cast(archived)
       end
       tags = rows.values.flat_map(&:keys).uniq.sort
-      tag_totals = tags.to_h { |tag| [tag, rows.values.sum { |cells| cells[tag] }] }
-      Result.new(tags:, rows:, tag_totals:, archived_tags:)
+      Result.new(tags:, rows:, archived_tags:)
     end
 
     private

@@ -10,6 +10,7 @@ additional_tags tag, for one month and a list of tag prefixes, with CSV export
 - Without prefixes, every tag with time in the month is listed. Archived tags
   (`archived` column of redmine_tag_archive) are suffixed "(archived)", which shows
   whether they are still used.
+- Users can be shown in rows (default) or in columns; the CSV export follows that choice.
 - Access: administrators only (version 0.1.0).
 
 ## Requirements

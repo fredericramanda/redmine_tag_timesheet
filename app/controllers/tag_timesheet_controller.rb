@@ -10,7 +10,7 @@ class TagTimesheetController < ApplicationController
   def export
     return render_404 unless @pivot
 
-    send_data TagTimesheet::Pivot.csv(@pivot),
+    send_data TagTimesheet::Pivot.csv(@pivot, users_in_columns: @users_in_columns),
               filename: "tags-#{@month_param}.csv",
               type: 'text/csv; charset=utf-8'
   end
@@ -20,6 +20,7 @@ class TagTimesheetController < ApplicationController
   def load_report
     @month_param = month_param
     @prefixes_param = params[:prefixes].to_s
+    @users_in_columns = params[:users] == 'columns'
     month = begin
       Date.strptime(@month_param, '%Y-%m')
     rescue ArgumentError

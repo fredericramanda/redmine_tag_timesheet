@@ -7,37 +7,40 @@
     <%= select_tag :year, options_for_select(@years, @selected_month.year) %>
     <label><%= l(:tag_timesheet_prefixes) %></label>
     <%= text_field_tag :prefixes, @prefixes_param, size: 60 %>
+    <label for="users"><%= l(:tag_timesheet_users) %></label>
+    <%= select_tag :users, options_for_select([[l(:tag_timesheet_in_rows), 'rows'], [l(:tag_timesheet_in_columns), 'columns']], @users_in_columns ? 'columns' : 'rows') %>
     <%= submit_tag l(:button_apply) %>
   </p>
 <% end %>
 
 <% if @pivot %>
+  <% grid = @pivot.grid(users_in_columns: @users_in_columns) %>
   <p>
-    <%= link_to l(:tag_timesheet_export), tag_timesheet_export_path(month: @month_param, prefixes: @prefixes_param), class: 'icon icon-file' %>
+    <%= link_to l(:tag_timesheet_export), tag_timesheet_export_path(month: @month_param, prefixes: @prefixes_param, users: (@users_in_columns ? 'columns' : nil)), class: 'icon icon-file' %>
   </p>
 
   <table class="list">
     <thead>
       <tr>
-        <th><%= l(:tag_timesheet_login) %></th>
-        <% @pivot.tags.each do |tag| %><th><%= @pivot.label(tag) %></th><% end %>
+        <th><%= l(@users_in_columns ? :tag_timesheet_tag : :tag_timesheet_login) %></th>
+        <% grid.columns.each do |name| %><th><%= name %></th><% end %>
         <th><%= l(:tag_timesheet_total) %></th>
       </tr>
     </thead>
     <tbody>
-      <% @pivot.rows.sort.each do |login, cells| %>
+      <% grid.lines.each do |name, days| %>
         <tr class="<%= cycle('odd', 'even') %>">
-          <td><%= login %></td>
-          <% @pivot.tags.each do |tag| %>
-            <td class="numeric"><%= TagTimesheet::Pivot.format_days(cells[tag]) %></td>
+          <td><%= name %></td>
+          <% days.each do |d| %>
+            <td class="numeric"><%= TagTimesheet::Pivot.format_days(d) %></td>
           <% end %>
-          <td class="numeric"><%= TagTimesheet::Pivot.format_days(@pivot.tags.sum { |tag| cells[tag] }) %></td>
+          <td class="numeric"><%= TagTimesheet::Pivot.format_days(days.sum) %></td>
         </tr>
       <% end %>
       <tr class="total">
         <td><%= l(:tag_timesheet_total) %></td>
-        <% @pivot.tags.each do |tag| %>
-          <td class="numeric"><%= TagTimesheet::Pivot.format_days(@pivot.tag_totals[tag]) %></td>
+        <% grid.totals.each do |d| %>
+          <td class="numeric"><%= TagTimesheet::Pivot.format_days(d) %></td>
         <% end %>
         <td></td>
       </tr>
