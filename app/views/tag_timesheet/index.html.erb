@@ -19,7 +19,7 @@
     <thead>
       <tr>
         <th><%= l(:tag_timesheet_login) %></th>
-        <% @pivot.tags.each do |tag| %><th><%= tag %></th><% end %>
+        <% @pivot.tags.each do |tag| %><th><%= @pivot.label(tag) %></th><% end %>
         <th><%= l(:tag_timesheet_total) %></th>
       </tr>
     </thead>

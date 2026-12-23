@@ -7,6 +7,9 @@ additional_tags tag, for one month and a list of tag prefixes, with CSV export
 - Days = hours / 8.
 - Only time entries on issues are counted.
 - A prefix matches every tag whose name starts with it (case insensitive).
+- Without prefixes, every tag with time in the month is listed. Archived tags
+  (`archived` column of redmine_tag_archive) are suffixed "(archived)", which shows
+  whether they are still used.
 - Access: administrators only (version 0.1.0).
 
 ## Requirements

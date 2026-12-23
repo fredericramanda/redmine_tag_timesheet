@@ -26,7 +26,7 @@ class TagTimesheetController < ApplicationController
       nil
     end
     prefixes = @prefixes_param.split(/[,;]/).map(&:strip).reject(&:blank?).first(MAX_PREFIXES)
-    @pivot = if month && prefixes.any?
+    @pivot = if month
                TagTimesheet::Pivot.new(from: month.beginning_of_month, to: month.end_of_month, prefixes:).build
              end
   end
