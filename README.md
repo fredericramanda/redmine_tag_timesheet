@@ -11,6 +11,8 @@ additional_tags tag, for one month and a list of tag prefixes, with CSV export
   (`archived` column of redmine_tag_archive) are suffixed "(archived)", which shows
   whether they are still used.
 - Users can be shown in rows (default) or in columns; the CSV export follows that choice.
+- Users are sorted by login, or by group first when a group order is set in the
+  plugin settings (Administration > Plugins).
 - Access: administrators only (version 0.1.0).
 
 ## Requirements

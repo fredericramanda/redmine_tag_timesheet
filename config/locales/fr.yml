@@ -9,6 +9,8 @@ fr:
   tag_timesheet_users: "Agents"
   tag_timesheet_in_rows: "en lignes"
   tag_timesheet_in_columns: "en colonnes"
+  tag_timesheet_group_order: "Ordre des groupes"
+  tag_timesheet_group_order_hint: "Noms séparés par des virgules ; les autres agents viennent ensuite. Groupes existants : %{groups}"
   tag_timesheet_total: "Total"
   tag_timesheet_note: "Jours = heures / 8. Un temps sur un ticket portant plusieurs tags retenus compte une fois par tag : le total des lignes et celui des colonnes ne donnent pas le même total général. Les tags archivés sont suffixés « (archivé) »."
   tag_timesheet_archived: "archivé"

@@ -9,6 +9,8 @@ en:
   tag_timesheet_users: "Users"
   tag_timesheet_in_rows: "in rows"
   tag_timesheet_in_columns: "in columns"
+  tag_timesheet_group_order: "Group order"
+  tag_timesheet_group_order_hint: "Comma separated names; other users come last. Existing groups: %{groups}"
   tag_timesheet_total: "Total"
   tag_timesheet_note: "Days = hours / 8. A time entry on an issue with several matching tags counts once per tag, so row totals and column totals do not add up to the same grand total. Archived tags are suffixed \"(archived)\"."
   tag_timesheet_archived: "archived"

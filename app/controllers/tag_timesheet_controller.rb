@@ -28,7 +28,7 @@ class TagTimesheetController < ApplicationController
     end
     prefixes = @prefixes_param.split(/[,;]/).map(&:strip).reject(&:blank?).first(MAX_PREFIXES)
     @pivot = if month
-               TagTimesheet::Pivot.new(from: month.beginning_of_month, to: month.end_of_month, prefixes:).build
+               TagTimesheet::Pivot.new(from: month.beginning_of_month, to: month.end_of_month, prefixes:, group_order:).build
              end
     @selected_month = month || User.current.today
     # Borné à 2000 : une date saisie de travers ne doit pas polluer la liste
@@ -37,6 +37,10 @@ class TagTimesheetController < ApplicationController
   end
 
   # Deux listes (year + month) ou ancien lien month=AAAA-MM
+  def group_order
+    Setting.plugin_redmine_tag_timesheet['group_order'].to_s.split(/[,;]/).map(&:strip).reject(&:blank?)
+  end
+
   def month_param
     return params[:month].to_s if params[:year].blank?
 

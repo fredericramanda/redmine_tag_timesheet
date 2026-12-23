@@ -1,0 +1,5 @@
+<p>
+  <label for="settings_group_order"><%= l(:tag_timesheet_group_order) %></label>
+  <%= text_field_tag 'settings[group_order]', settings['group_order'], size: 60 %>
+  <em class="info"><%= l(:tag_timesheet_group_order_hint, groups: Group.givable.sorted.map(&:lastname).join(', ')) %></em>
+</p>

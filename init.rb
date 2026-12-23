@@ -7,5 +7,6 @@ Redmine::Plugin.register :redmine_tag_timesheet do
   url 'https://github.com/fredericramanda/redmine_tag_timesheet'
   requires_redmine version_or_higher: '5.0.0'
   requires_redmine_plugin :additional_tags, version_or_higher: '4.7.0'
+  settings default: { 'group_order' => '' }, partial: 'settings/tag_timesheet'
   menu :admin_menu, :tag_timesheet, { controller: 'tag_timesheet', action: 'index' }, caption: :tag_timesheet_menu
 end

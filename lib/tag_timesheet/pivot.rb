@@ -9,13 +9,12 @@ module TagTimesheet
     # lines : [libellé, jours par colonne]
     Grid = Struct.new(:columns, :lines, :totals, keyword_init: true)
 
-    Result = Struct.new(:tags, :rows, :archived_tags, keyword_init: true) do
+    Result = Struct.new(:tags, :logins, :rows, :archived_tags, keyword_init: true) do
       def label(tag)
         archived_tags.include?(tag) ? "#{tag} (#{I18n.t(:tag_timesheet_archived)})" : tag
       end
 
       def grid(users_in_columns: false)
-        logins = rows.keys.sort
         labels = tags.map { |tag| label(tag) }
         by_user = logins.map { |login| tags.map { |tag| rows[login][tag] } }
         by_tag = tags.map { |tag| logins.map { |login| rows[login][tag] } }
@@ -38,10 +37,11 @@ module TagTimesheet
       format('%.2f', value).tr('.', ',')
     end
 
-    def initialize(from:, to:, prefixes:)
+    def initialize(from:, to:, prefixes:, group_order: [])
       @from = from
       @to = to
       @prefixes = prefixes
+      @group_order = group_order.map(&:downcase)
     end
 
     def build
@@ -53,10 +53,22 @@ module TagTimesheet
         archived_tags << tag if ActiveModel::Type::Boolean.new.cast(archived)
       end
       tags = rows.values.flat_map(&:keys).uniq.sort
-      Result.new(tags:, rows:, archived_tags:)
+      Result.new(tags:, logins: sort_logins(rows.keys), rows:, archived_tags:)
     end
 
     private
+
+    # Un agent de plusieurs groupes suit le premier de la liste ; hors liste, à la fin.
+    def sort_logins(logins)
+      ranks = Hash.new(@group_order.size)
+      if @group_order.any?
+        User.where(login: logins).includes(:groups).each do |user|
+          rank = user.groups.filter_map { |group| @group_order.index(group.lastname.downcase) }.min
+          ranks[user.login] = rank if rank
+        end
+      end
+      logins.sort_by { |login| [ranks[login], login] }
+    end
 
     def records
       conditions = @prefixes.map { 'LOWER(at.name) LIKE ?' }
